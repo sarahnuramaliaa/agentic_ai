@@ -436,6 +436,29 @@ def book_room(
         conn.close()
 
 
+def cancel_booking(booking_id: str, nim: str, db_path: Path | None = None) -> dict:
+    conn = get_connection(db_path)
+    try:
+        _check_fault(conn, "booking_api")
+        bid = booking_id.strip().upper()
+        row = conn.execute("SELECT * FROM bookings WHERE booking_id = ?", (bid,)).fetchone()
+        if not row or row["nim"] != nim:
+            raise BusinessRuleError(f"Booking {bid} tidak ditemukan pada akun Anda.")
+        if row["status"] != "CONFIRMED":
+            raise BusinessRuleError(f"Booking {bid} sudah dibatalkan.")
+        if date.fromisoformat(row["booking_date"]) < date.today():
+            raise BusinessRuleError("Booking yang sudah lewat tidak bisa dibatalkan.")
+        # Key ikut diubah supaya slot yang sama bisa dibooking lagi.
+        conn.execute(
+            "UPDATE bookings SET status = 'CANCELLED', idempotency_key = ? WHERE booking_id = ?",
+            (f"{row['idempotency_key']}:cancelled:{bid}", bid),
+        )
+        conn.commit()
+        return {"booking_id": bid, "status": "CANCELLED"}
+    finally:
+        conn.close()
+
+
 def create_pending_approval(
     thread_id: str,
     action_type: str,

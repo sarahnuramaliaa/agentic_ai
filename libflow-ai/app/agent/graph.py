@@ -11,6 +11,7 @@ from app.agent.retriever import PolicyRetriever
 from app.agent.schemas import (
     BookRoomInput,
     BorrowBookInput,
+    CancelBookingInput,
     CheckRoomInput,
     MemberStatusInput,
     MyLoansInput,
@@ -73,6 +74,14 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
             "name": "get_room_detail",
             "description": "Tampilkan nama, lantai, kapasitas, dan fasilitas satu ruang rapat berdasarkan kode ruang.",
             "parameters": RoomDetailInput.model_json_schema(),
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "cancel_booking",
+            "description": "Batalkan booking ruang rapat milik pengguna aktif berdasarkan kode booking. Panggil hanya jika pengguna jelas meminta pembatalan.",
+            "parameters": CancelBookingInput.model_json_schema(),
         },
     },
     {
@@ -226,6 +235,15 @@ def _dispatch_tool(
             rid = args.room_id.strip().upper()
             room = next((r for r in library_service.list_rooms() if r["room_id"] == rid), None)
             result = room or {"error": f"Ruang {rid} tidak ditemukan."}
+
+        elif name == "cancel_booking":
+            args = CancelBookingInput.model_validate(parsed_json)
+            result = _run_with_retry(
+                lambda: library_service.cancel_booking(args.booking_id, state["nim"]),
+                tracer,
+                name,
+                on_event,
+            )
 
         elif name == "renew_book_loan":
             args = RenewLoanInput.model_validate(parsed_json)

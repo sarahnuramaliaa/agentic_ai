@@ -47,3 +47,7 @@ class MyLoansInput(BaseModel):
 
 class RoomDetailInput(BaseModel):
     room_id: str = Field(description="Kode ruang, contoh RM-C")
+
+
+class CancelBookingInput(BaseModel):
+    booking_id: str = Field(description="Kode booking, contoh BG-SEED01")

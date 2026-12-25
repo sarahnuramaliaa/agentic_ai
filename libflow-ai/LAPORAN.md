@@ -125,3 +125,9 @@ tests/test_library_service.py::test_fault_injection_raises_service_unavailable P
 tests/test_library_service.py::test_thread_memory_persists_in_order PASSED [100%]
 ============================== 13 passed in 0.72s ==============================
 ```
+
+## Fitur tambahan: `cancel_booking`
+
+Pengguna bisa membatalkan booking ruang miliknya lewat chat. NIM diambil dari sesi, sehingga booking orang lain tidak bisa dibatalkan. Status menjadi `CANCELLED` (riwayat tetap tersimpan) dan idempotency key diubah agar slot yang sama bisa dibooking lagi. Test ada di `tests/test_cancel.py`.
+
+**Pengamatan uji chat:** _(isi)_
