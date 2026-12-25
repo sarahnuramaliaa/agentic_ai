@@ -467,6 +467,9 @@ def run_library_agent(
                     "id": tc.id,
                     "type": "function",
                     "function": {"name": tc.function.name, "arguments": tc.function.arguments},
+                    # Gemini mengirim thought_signature di sini dan memintanya dikirim balik.
+                    **({"extra_content": tc.model_extra["extra_content"]}
+                       if (tc.model_extra or {}).get("extra_content") else {}),
                 }
                 for tc in msg.tool_calls
             ]
