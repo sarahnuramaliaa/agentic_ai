@@ -43,3 +43,7 @@ class PolicySearchInput(BaseModel):
 
 class MyLoansInput(BaseModel):
     nim: str = Field(description="NIM mahasiswa")
+
+
+class RoomDetailInput(BaseModel):
+    room_id: str = Field(description="Kode ruang, contoh RM-C")
