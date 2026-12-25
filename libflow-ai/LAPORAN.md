@@ -1,6 +1,6 @@
 # Laporan Praktikum 1–3: Agentic AI (LibFlow AI)
 
-**Nama:** Amelia  
+**Nama:** Sarah Nur Amalia 
 **NIM:** 24090129  
 **Mata kuliah:** Machine Learning, D4 Teknik Informatika UHN  
 **Bantuan AI:** kode latihan, script pengamatan, dan draf jawaban dibantu asisten AI (Claude).
