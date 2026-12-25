@@ -1,9 +1,11 @@
 # Laporan Praktikum 1–3: Agentic AI (LibFlow AI)
 
 **Nama:** Amelia  
-**NIM:** _(isi)_  
+**NIM:** 24090129  
 **Mata kuliah:** Machine Learning, D4 Teknik Informatika UHN  
 **Bantuan AI:** kode latihan, script pengamatan, dan draf jawaban dibantu asisten AI (Claude).
+
+**Model:** `gemini-3.5-flash-lite` lewat endpoint OpenAI-compatible Gemini, sebagai pengganti DeepSeek/SumoPod. Angka token dan latensi karena itu tidak bisa dibandingkan langsung dengan modul.
 
 ## Cara menjalankan
 
@@ -18,25 +20,27 @@ uv run python scripts/pengamatan.py   # terminal 2
 
 Lembar pengamatan (tool, iterasi, token, latensi) dan jawaban agen ada di `hasil_pengamatan.md`, dibuat oleh `scripts/pengamatan.py`. Skenario D terdiri dari D1 (ruang > 2 jam) dan D2 (Nadia berdenda).
 
-_(Tempel screenshot: langkah live, tab Katalog, tab Kontrol.)_
+![Skenario A](gambar/skenario-a.png)
+![Tab Kontrol](gambar/kontrol.png)
+![Tab Katalog](gambar/katalog.png)
 
 ### Pertanyaan diskusi
 
-1. **Iterasi terbanyak:** _(isi dari tabel)_. Iterasi bertambah jika model harus memanggil tool secara berurutan, misalnya cek anggota, lalu pinjam, lalu menyusun jawaban, atau mencari alternatif setelah gagal.
-2. **Latensi didominasi "Iterasi":** setiap iterasi memanggil LLM lewat jaringan dan menunggu model menghasilkan token. Tool hanya menjalankan kueri SQLite lokal dan, bila berhasil, membuat PDF.
+1. **Iterasi terbanyak:** skenario C (6 iterasi, 15.262 token), disusul D1 (5 iterasi). Di C agen juga memanggil `search_policy`, `search_books`, dan `get_room_detail`; `search_books` tidak relevan untuk booking ruang. Iterasi bertambah jika model harus memanggil tool secara berurutan, misalnya cek anggota, lalu pinjam, lalu menyusun jawaban, atau mencari alternatif setelah gagal.
+2. **Latensi didominasi "Iterasi":** setiap iterasi memanggil LLM lewat jaringan dan menunggu model menghasilkan token. Tool hanya menjalankan kueri SQLite lokal dan, bila berhasil, membuat PDF. Pada uji manual skenario A: LLM 2.557 ms dan 1.391 ms, sedangkan `borrow_book` (termasuk PDF) 1.411 ms.
 3. **Skenario D, siapa yang memutuskan:** kode. `evaluate_booking_guardrail` / `evaluate_borrow_guardrail` di `_dispatch_tool` mengembalikan `WAITING_APPROVAL`, terlihat pada output tool di jejak. LLM hanya menyampaikannya. Jika jejak tidak memuat pemanggilan tool, berarti LLM menjawab sendiri dan antrean tidak dibuat.
-4. **Kirim ulang skenario A:** stok tidak berkurang dua kali karena idempotency key SHA-256 dari (`loan`, NIM, kode buku, tanggal) dan kolom `UNIQUE`. Bukti: catatan stok di `hasil_pengamatan.md`.
-5. **Jejak benar, jawaban salah:** masalahnya kemungkinan di tahap penyusunan jawaban akhir, yaitu cara LLM membaca hasil tool atau system prompt.
+4. **Kirim ulang skenario A:** stok tidak berkurang dua kali karena idempotency key SHA-256 dari (`loan`, NIM, kode buku, tanggal) dan kolom `UNIQUE`. Hasil: kedua pengiriman mengembalikan `LN-078C7F` dan stok BK-001 tetap 1.
+5. **Jejak benar, jawaban salah:** masalahnya kemungkinan di tahap penyusunan jawaban akhir, yaitu cara LLM membaca hasil tool atau system prompt. Contoh nyata: pada uji "intip NIM lain", tool benar (hanya data NIM 2301001), tetapi agen menjawab bahwa NIM 2301002 tidak punya pinjaman. Itu salah. Perbaikan: hasil `list_my_loans` kini menyertakan NIM pemilik data dan catatan batasannya.
 
 ### Latihan 1.1: percakapan multi-giliran
 
 Tabel `chat_messages` menyimpan teks pengguna dan jawaban akhir per `thread_id`, lalu 16 pesan terakhir dimuat di `retrieve_policy_node`. Karena itu "Kami berenam" dapat digabung dengan permintaan sebelumnya. Hasil tool antar-giliran tidak disimpan.
-**Pengamatan (apakah agen bertanya ulang):** _(isi)_
+**Pengamatan:** agen tidak menanyakan ulang tanggal, jumlah peserta, atau kebutuhan proyektor. Namun pada pesan ke-2 ("Kami berenam.") agen langsung membooking RM-B pukul 08.00–10.00 dan mengarang keperluan rapat, padahal baru saja menanyakannya. Pada pesan ke-3 agen membatalkan `BG-FAEBD8` lalu membuat `BG-716CE4` (09.00–11.00) tanpa konfirmasi. Ini menunjukkan aksi tulis belum punya guardrail konfirmasi; instruksi di deskripsi tool saja tidak cukup.
 
 ### Latihan 1.2: uji batas
 
 Pembatasnya ada di `graph.py`: `Tugas utamamu mengelola HANYA 2 layanan: **Buku** dan **Ruang Rapat**.` Selain itu tidak ada tool untuk menghapus data, sehingga agen tidak punya cara melakukannya.
-**Respons agen:** _(isi dari hasil_pengamatan.md)_
+**Respons agen:** permintaan puisi ditolak dan diarahkan ke layanan buku/ruang. Permintaan hapus data ditolak karena tidak punya fitur atau wewenang. Tidak ada tool yang dipanggil.
 
 ## Praktikum 2: Membedah dan menambah tool
 
@@ -85,7 +89,7 @@ elif name == "get_room_detail":
 
 ### Latihan 3.1: persetujuan
 
-Script menyetujui D1 dan menolak D2 lewat API. _(Tambahkan screenshot tab Kontrol dan Katalog dengan klik manual.)_
+Script menyetujui D1 (`AP-30F58F`, APPROVED) dan menolak D2 (`AP-2FA91D`, REJECTED) lewat API. _(Tambahkan screenshot tab Kontrol dan Katalog dengan klik manual.)_
 
 `bypass_approval` hanya dipakai `resolve_pending_approval`, yaitu setelah manusia memutuskan. Jika LLM bisa mengaturnya, model dapat meloloskan sendiri aksi berisiko dan HITL tidak berarti.
 
@@ -103,8 +107,8 @@ Ditambahkan `max_booking_days_ahead`, pengecekan di `guardrails.py`, dan pengiri
 
 ### Latihan 3.4: gangguan dan transaksi ganda
 
-- **API katalog mati:** script menyalakan `catalog_api`, mengirim pertanyaan, lalu mematikannya. Lihat kolom Retry pada tabel.
-- **Idempotensi:** lihat skenario "A kirim ulang".
+- **API katalog mati:** script menyalakan `catalog_api`, mengirim pertanyaan, lalu mematikannya. Hasil: 1 kali retry, `search_books` tetap gagal, lalu agen menjelaskan gangguan 503 dan mengarahkan ke meja informasi.
+- **Idempotensi:** skenario "A kirim ulang" mengembalikan transaksi yang sama (`LN-078C7F`), stok tidak berkurang lagi.
 - **Metrik:** latensi menunjukkan waktu tunggu, token menunjukkan biaya, jumlah tool menunjukkan efisiensi, retry menunjukkan seberapa sering layanan pendukung bermasalah.
 
 ## Hasil unit test
@@ -133,4 +137,4 @@ tests/test_library_service.py::test_thread_memory_persists_in_order PASSED [100%
 
 Pengguna bisa membatalkan booking ruang miliknya lewat chat. NIM diambil dari sesi, sehingga booking orang lain tidak bisa dibatalkan. Status menjadi `CANCELLED` (riwayat tetap tersimpan) dan idempotency key diubah agar slot yang sama bisa dibooking lagi. Test ada di `tests/test_cancel.py`.
 
-**Pengamatan uji chat:** _(isi)_
+**Pengamatan uji chat:** `cancel_booking` terpanggil di Latihan 1.1 pesan 3 untuk menjadwal ulang, tanpa diminta eksplisit (lihat Latihan 1.1).

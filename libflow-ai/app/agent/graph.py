@@ -228,7 +228,11 @@ def _dispatch_tool(
             MyLoansInput.model_validate(parsed_json)
             # NIM diambil dari sesi, bukan dari argumen LLM, agar tidak bisa mengintip pinjaman orang lain.
             loans = library_service.list_loans(nim=state["nim"])
-            result = {"loans": [l for l in loans if l["status"] == "ACTIVE"]}
+            result = {
+                "nim": state["nim"],
+                "catatan": "Data ini hanya milik NIM pengguna aktif. Pinjaman NIM lain tidak bisa dilihat; jangan simpulkan apa pun tentang NIM lain.",
+                "loans": [l for l in loans if l["status"] == "ACTIVE"],
+            }
 
         elif name == "get_room_detail":
             args = RoomDetailInput.model_validate(parsed_json)
