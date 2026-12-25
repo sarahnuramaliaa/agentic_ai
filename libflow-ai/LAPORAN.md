@@ -110,20 +110,23 @@ Ditambahkan `max_booking_days_ahead`, pengecekan di `guardrails.py`, dan pengiri
 ## Hasil unit test
 
 ```
-tests/test_guardrails.py::test_borrow_guardrail_flags_fine PASSED        [  7%]
-tests/test_guardrails.py::test_borrow_guardrail_allows_clean_member PASSED [ 15%]
-tests/test_guardrails.py::test_booking_guardrail_flags_over_two_hours PASSED [ 23%]
-tests/test_guardrails.py::test_booking_guardrail_allows_two_hours_clean PASSED [ 30%]
-tests/test_latihan.py::test_booking_terlalu_jauh_butuh_persetujuan PASSED [ 38%]
-tests/test_latihan.py::test_booking_besok_lolos PASSED                   [ 46%]
-tests/test_latihan.py::test_batas_tepat_7_hari_lolos PASSED              [ 53%]
-tests/test_library_service.py::test_borrow_book_updates_stock_and_is_idempotent PASSED [ 61%]
-tests/test_library_service.py::test_borrow_book_blocked_for_member_with_fine PASSED [ 69%]
-tests/test_library_service.py::test_room_booking_detects_conflict_and_suggests_alternatives PASSED [ 76%]
-tests/test_library_service.py::test_room_booking_idempotent_and_pdf_created PASSED [ 84%]
-tests/test_library_service.py::test_fault_injection_raises_service_unavailable PASSED [ 92%]
+tests/test_cancel.py::test_pemilik_bisa_batal_dan_booking_ulang PASSED   [  6%]
+tests/test_cancel.py::test_orang_lain_tidak_bisa_batal PASSED            [ 12%]
+tests/test_cancel.py::test_tidak_bisa_batal_dua_kali PASSED              [ 18%]
+tests/test_guardrails.py::test_borrow_guardrail_flags_fine PASSED        [ 25%]
+tests/test_guardrails.py::test_borrow_guardrail_allows_clean_member PASSED [ 31%]
+tests/test_guardrails.py::test_booking_guardrail_flags_over_two_hours PASSED [ 37%]
+tests/test_guardrails.py::test_booking_guardrail_allows_two_hours_clean PASSED [ 43%]
+tests/test_latihan.py::test_booking_terlalu_jauh_butuh_persetujuan PASSED [ 50%]
+tests/test_latihan.py::test_booking_besok_lolos PASSED                   [ 56%]
+tests/test_latihan.py::test_batas_tepat_7_hari_lolos PASSED              [ 62%]
+tests/test_library_service.py::test_borrow_book_updates_stock_and_is_idempotent PASSED [ 68%]
+tests/test_library_service.py::test_borrow_book_blocked_for_member_with_fine PASSED [ 75%]
+tests/test_library_service.py::test_room_booking_detects_conflict_and_suggests_alternatives PASSED [ 81%]
+tests/test_library_service.py::test_room_booking_idempotent_and_pdf_created PASSED [ 87%]
+tests/test_library_service.py::test_fault_injection_raises_service_unavailable PASSED [ 93%]
 tests/test_library_service.py::test_thread_memory_persists_in_order PASSED [100%]
-============================== 13 passed in 0.72s ==============================
+============================== 16 passed in 1.66s ==============================
 ```
 
 ## Fitur tambahan: `cancel_booking`
