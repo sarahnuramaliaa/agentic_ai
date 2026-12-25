@@ -95,7 +95,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "book_meeting_room",
-            "description": "Proses booking ruang rapat dan terbitkan PDF surat bukti booking. Jika durasi > 2 jam atau anggota punya denda, otomatis dialihkan ke persetujuan Pustakawan (HITL).",
+            "description": "Proses booking ruang rapat dan terbitkan PDF surat bukti booking. Jika durasi melebihi batas otomatis atau anggota punya denda, otomatis dialihkan ke persetujuan Pustakawan (HITL).",
             "parameters": BookRoomInput.model_json_schema(),
         },
     },

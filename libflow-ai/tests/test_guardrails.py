@@ -1,3 +1,4 @@
+from app.config import get_settings
 from app.agent.guardrails import evaluate_booking_guardrail, evaluate_borrow_guardrail
 
 
@@ -20,10 +21,11 @@ def test_borrow_guardrail_allows_clean_member():
 
 
 def test_booking_guardrail_flags_over_two_hours():
+    batas = int(get_settings().max_room_duration_hours)
     need_hitl, reason = evaluate_booking_guardrail(
         {"nim": "2301001", "name": "Raka", "fine_amount": 0},
         start_hour=9,
-        end_hour=12,
+        end_hour=9 + batas + 1,
     )
     assert need_hitl is True
     assert "durasi" in reason.lower()
