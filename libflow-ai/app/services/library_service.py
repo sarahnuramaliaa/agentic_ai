@@ -385,6 +385,12 @@ def book_room(
                 f"Booking memerlukan persetujuan Pustakawan (durasi > {max_hours:g} jam atau anggota memiliki denda)."
             )
 
+        max_days = get_settings().max_booking_days_ahead
+        if not bypass_approval and (date.fromisoformat(booking_date) - date.today()).days > max_days:
+            raise BusinessRuleError(
+                f"Booking lebih dari {max_days} hari ke depan memerlukan persetujuan Pustakawan."
+            )
+
         conflict = conn.execute(
             """
             SELECT * FROM bookings
